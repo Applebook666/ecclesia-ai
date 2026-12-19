@@ -30,3 +30,22 @@ again. The event trail is append-only for application roles.
 
 Receipt uploads, budget allocations, general ledger integration, refunds/voids of
 paid expenses and bank reconciliation are outside this first increment.
+
+## Receipt evidence increment
+
+The receipt migration adds a separate private `expense-receipts` Storage bucket (3 MiB
+per file, PDF/JPEG/PNG), with exact tenant/expense/object paths and immutable app-user
+access. Only the current submitter can add attachments while pending; finance roles
+may retrieve documents after review. The app checks size, MIME and magic bytes,
+uses generated names instead of untrusted filenames, never publishes a public URL,
+and downloads via an authenticated, non-cacheable attachment response.
+
+`npm test` now runs the receipt policy integration tests on a minimal PostgreSQL
+Storage schema, including an intentionally over-permissive baseline policy. These
+tests exercise SQL policy evaluation rather than the hosted Storage API, and file
+header checks are not full document parsing or malware scanning. Direct clients
+may bypass the app's magic-byte check; bucket type/size limits and RLS still apply.
+Before rollout, use a disposable Supabase staging project to verify real upload,
+listing, downloading, RLS, MIME and file size limits, and race behavior when approval
+and upload overlap. Add malware scanning and agree on retention/privileged deletion
+procedures before production. No new hosted database or paid branch was provisioned.

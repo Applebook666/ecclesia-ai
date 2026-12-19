@@ -55,6 +55,7 @@ export default async function Expenses({searchParams}:{searchParams:Promise<{chu
             return <article key={row.id} className="py-4">
               <div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-semibold">{row.vendor}</h3><p className="text-sm text-[#69736c]">{row.incurred_on} · <span className="capitalize">{row.category}</span>{row.reference?" · Ref: "+row.reference:""}</p></div><div className="text-right"><strong className="block text-lg">{money(Number(row.amount_cents))}</strong><span className={`rounded-full px-2 py-1 text-xs capitalize ${statusStyle[row.status]}`}>{row.status}</span></div></div>
               <p className="mt-2 whitespace-pre-wrap break-words text-sm">{row.description}</p>
+              <Link href={`/finance/expenses/${row.id}/receipts?${new URLSearchParams({church})}`} className="mt-2 inline-block text-sm font-medium underline">Receipts &amp; invoices</Link>
               {row.status==="pending"&&row.created_by===user.id&&<p className="mt-2 text-xs text-[#69736c]">Another owner or administrator must review this expense.</p>}
               {transitions.length>0&&<form action={transitionExpense} className="mt-3 flex flex-wrap items-end gap-2">
                 <input type="hidden" name="church" value={church}/><input type="hidden" name="expense_id" value={row.id}/><input type="hidden" name="expected_status" value={row.status}/>
